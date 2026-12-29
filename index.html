@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Volta Grand Prix: Half fire, half lightning</title>
+<meta name="claude:search" content="Scroll-driven concept website for a fictional Formula 1 team called Volta. A real-time 3D race car drives through every section: it comes apart, switches its active wings, makes a two-second pit stop and leads a lap past trackside photos. Includes a start-light reaction game, a lap timer and the 2027 circuits. Charcoal, red and white with wide italic type.">
+<meta name="description" content="Volta is a fictional Formula 1 team. Scroll one lap with the V26, a 2026-spec car built entirely in three.js.">
+<meta name="theme-color" content="#1a191a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ce171e' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23fff' d='M6 7h7l2 11 6-11h7L16 26h-6z'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/volta-display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="loading">
+<a class="skip" href="#manifesto">Skip the intro</a>
+
+<div class="loader" aria-hidden="true">
+  <div class="gantry"><i></i><i></i><i></i><i></i><i></i></div>
+  <p class="ld-word"><span>LIGHTS OUT</span></p>
+  <p class="ld-pct"><b>0</b> / 5 lights</p>
+</div>
+<div class="wipe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="grid" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="cur" aria-hidden="true"><span></span></div>
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<header class="top">
+  <a class="logo" href="#hero" aria-label="Volta Grand Prix, back to the start">
+    <svg viewBox="0 0 26 22" aria-hidden="true"><path d="M7 0h6l-1 5.5H6zM19 0h6l-1 5.5h-6zM12 5.5h6L17 11h-6zM5 11h6l-1 5.5H4zM17 11h6l-1 5.5h-6zM10 16.5h6L15 22H9z"/></svg>
+    <b>VOLTA</b><em>GRAND PRIX</em>
+  </a>
+  <nav>
+    <button class="btn-s snd" type="button" aria-pressed="false"><span class="eq"><i></i><i></i><i></i></span><span class="lb">Sound on</span></button>
+    <a class="btn-s solid" href="#lights">Test your start</a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open the menu"><i></i><i></i></button>
+  </nav>
+</header>
+
+<div class="menu" id="menu" inert>
+  <ul>
+    <li><a href="#manifesto">The team</a></li><li><a href="#car">The car</a></li><li><a href="#aero">Active aero</a></li><li><a href="#pit">Pit stop</a></li><li><a href="#people">The people</a></li><li><a href="#lap">On track</a></li><li><a href="#season">2027 season</a></li><li><a href="#lights">Beat the lights</a></li>
+  </ul>
+  <div class="m-side"><small>Car</small><p>V26, number 26</p><small>Power</small><p>400 kW engine, 350 kW electric</p><small>First race</small><p>Sakhir, 12 to 14 March 2027</p></div>
+</div>
+
+<main>
+<section class="hero dark" id="hero">
+  <div class="h-media"><img src="assets/img/hero.webp" srcset="assets/img/hero-s.webp 1360w, assets/img/hero.webp 2720w" sizes="max(100vw, 200vh)" alt="The red number 26 car waiting on a wet harbour grid at night"></div>
+  <h1 aria-label="Half of it fire, half of it lightning"><span class="ln"><span>HALF <small>OF IT</small></span></span><span class="ln"><span>FIRE,</span></span><span class="ln"><span>HALF <small>OF IT</small></span></span><span class="ln"><span class="red">LIGHTNING</span></span></h1>
+  <div class="h-foot">
+    <div><h2>Volta Grand Prix</h2><p>For 2026 the engine lost power and the battery gained it. We built a car for the point where the two meet.</p></div>
+    <div class="cta"><a class="btn red" href="#car">Take the car apart</a><a class="btn line" href="#lap">Ride a lap</a></div>
+  </div>
+</section>
+
+<section class="manifesto dark" id="manifesto">
+  <p class="eyebrow">Who we are</p>
+  <p class="big words">Volta is a small team with one obsession: *the* *last* *tenth.* We look for it in *the* *air,* in *the* *battery* and in *two* *seconds* on a pit lane.</p>
+  <a class="btn line" href="#people">Meet the people</a>
+</section>
+
+<section class="car dark pin" id="car" style="--len:560">
+  <div class="stick">
+    <div class="c-head"><p class="eyebrow">The V26</p><h2>TAKE IT<br>APART</h2></div>
+    <svg class="lead" aria-hidden="true"><path/><circle r="5"/><circle class="o" r="14"/></svg>
+    <ol class="c-list">
+      <li><span>01</span><div><h3>Front wing</h3><p>Two elements, down from four. The upper one moves, so the nose loses its grip on the air at the same moment the rear does.</p><b>2 elements</b></div></li>
+      <li><span>02</span><div><h3>Halo</h3><p>The hoop around the driver's head. The roll structure behind it now has to survive 20 g, up from 16.</p><b>20 g test load</b></div></li>
+      <li><span>03</span><div><h3>Engine</h3><p>A 1.6 litre turbo V6 that gives up around 150 kW against last year's and burns fully sustainable fuel.</p><b>400 kW</b></div></li>
+      <li><span>04</span><div><h3>Battery</h3><p>The electric motor nearly triples, from 120 to 350 kW. It harvests about 8.5 MJ on every lap and spends all of it.</p><b>350 kW</b></div></li>
+      <li><span>05</span><div><h3>Rear wing</h3><p>Three elements, with two that swing flat on every straight, on every car, with nobody chasing.</p><b>3 elements</b></div></li>
+    </ol>
+    <p class="hint">Drag to turn the car</p>
+    <div class="ticks"><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+</section>
+
+<section class="aero light pin" id="aero" style="--len:300">
+  <div class="stick">
+    <h2 class="a-word" aria-hidden="true"><span class="w-c">CORNER</span><span class="w-s">STRAIGHT</span></h2>
+    <div class="a-top"><p class="eyebrow">Active aero</p><p class="sm">The wings change shape on the move. Closed blades push the car into the corner. Open blades let it go.</p></div>
+    <div class="a-bot">
+      <dl><div><dt>Rear flap</dt><dd><b class="ang">53</b><i class="deg">&deg;</i></dd></div><div><dt>Speed</dt><dd><b class="spdA">184</b> km/h</dd></div><div><dt>Mode</dt><dd class="md">Corner</dd></div></dl>
+      <button class="mode" type="button" aria-pressed="false"><span>Corner</span><i></i><span>Straight</span></button>
+    </div>
+  </div>
+</section>
+
+<section class="race dark" id="race">
+  <div class="r-media"><img src="assets/img/aerial.webp" srcset="assets/img/aerial-s.webp 1360w, assets/img/aerial.webp 2720w" sizes="max(100vw, 200vh)" loading="lazy" alt="Aerial view of a corner with red and white kerbs and full grandstands"></div>
+  <p class="tag"><i></i>Sunday, any circuit</p>
+  <h2>THE CITY<br>GIVES US<br>ITS STREETS</h2>
+  <div class="stats">
+    <div><b data-to="24">0</b><span>Rounds in 2027</span></div><div><b data-to="305" data-suf=" KM">0</b><span>Race distance, at least</span></div><div><b data-to="750" data-suf=" KW">0</b><span>Engine and battery together</span></div><div><b data-to="768" data-suf=" KG">0</b><span>Minimum weight</span></div>
+  </div>
+</section>
+
+<section class="pit dark pin" id="pit" style="--len:420">
+  <div class="stick">
+    <div class="p-side"><p class="eyebrow">Box, box</p><h2>TWO<br>SECONDS</h2><p class="sm">Four wheels off, four wheels on. The fastest stop ever recorded is 1.80 seconds, by McLaren in Qatar in 2023.</p></div>
+    <div class="p-clock"><b>0.00</b><span>Our best in practice: 2.04</span></div>
+    <ol class="p-steps"><li>Jacks up</li><li>Nuts off</li><li>Old wheels out</li><li>New wheels on</li><li>Nuts tight</li><li>Go</li></ol>
+    <p class="p-go" aria-hidden="true">GO</p>
+  </div>
+</section>
+
+<section class="people light pin" id="people" style="--len:380">
+  <div class="stick">
+    <div class="pp-head"><h2>THE<br>PEOPLE</h2><p class="sm">Six of the 312 who put two cars on the grid twenty-four times a year.</p></div>
+    <div class="track">
+      <article><img src="assets/img/p1.webp" alt="The number 26 car on a wet grid" loading="lazy"><s>26</s><h3>Ines Varga</h3><p>Driver. Brakes later than the data says she can.</p></article>
+      <article><img src="assets/img/p2.webp" alt="Start lights reflected in a visor" loading="lazy"><s>62</s><h3>Teo Lindqvist</h3><p>Driver. Has not lost a start since karting.</p></article>
+      <article><img src="assets/img/p3.webp" alt="Crew member watching the rear wheel change" loading="lazy"><s>03</s><h3>Noor Haddad</h3><p>Race engineer. The calm voice in the helmet.</p></article>
+      <article><img src="assets/img/p4.webp" alt="Mechanic with a wheel gun at the front left" loading="lazy"><s>04</s><h3>Marcus Oyelaran</h3><p>Chief mechanic. Front left gun, 0.38 seconds.</p></article>
+      <article><img src="assets/img/p5.webp" alt="Smoke lines passing over the nose of the car" loading="lazy"><s>05</s><h3>Yuki Tanabe</h3><p>Head of aerodynamics. Draws wings in biro first.</p></article>
+      <article><img src="assets/img/p6.webp" alt="The car leaving spray on a wet forest road" loading="lazy"><s>06</s><h3>Rosa Ferrante</h3><p>Strategy. Knows the rain before the radar does.</p></article>
+      <article class="end"><h3>THERE IS<br>A SEAT ON<br>THE PIT WALL.</h3><a class="btn white" href="#contact">Say hello</a></article>
+    </div>
+    <div class="bar"><i></i></div>
+  </div>
+</section>
+
+<section class="lap dark pin" id="lap" style="--len:620">
+  <div class="stick">
+    <div class="l-head"><p class="eyebrow">On track</p><h2>FOLLOW<br>THE LAP</h2></div>
+    <div class="tunnel">
+      <figure data-x="-1"><img src="assets/img/helmet.webp" srcset="assets/img/helmet-s.webp 1360w, assets/img/helmet.webp 2720w" sizes="(max-width: 900px) 100vw, 2720px" loading="lazy" alt="Five red lights reflected in a driver's visor"><figcaption>Lights out</figcaption></figure>
+      <figure data-x="1"><img src="assets/img/brake.webp" srcset="assets/img/brake-s.webp 1360w, assets/img/brake.webp 2720w" sizes="(max-width: 900px) 100vw, 2720px" loading="lazy" alt="Brake disc glowing red behind the front wheel"><figcaption>Turn 1, brakes near 1,000&#176;C</figcaption></figure>
+      <h3 class="gate"><small>Sector 1</small>HARD ON<br>THE BRAKES</h3>
+      <figure data-x="-1"><img src="assets/img/rain.webp" srcset="assets/img/rain-s.webp 1360w, assets/img/rain.webp 2720w" sizes="(max-width: 900px) 100vw, 2720px" loading="lazy" alt="The car throwing spray in heavy rain"><figcaption>The forest, in the wet</figcaption></figure>
+      <figure data-x="1"><img src="assets/img/tunnel.webp" srcset="assets/img/tunnel-s.webp 1360w, assets/img/tunnel.webp 2720w" sizes="(max-width: 900px) 100vw, 2720px" loading="lazy" alt="Smoke lines flowing over the car in a wind tunnel"><figcaption>What the air sees</figcaption></figure>
+      <h3 class="gate"><small>Sector 2</small>TRUST<br>THE WING</h3>
+      <figure data-x="-1"><img src="assets/img/pit.webp" srcset="assets/img/pit-s.webp 1360w, assets/img/pit.webp 2720w" sizes="(max-width: 900px) 100vw, 2720px" loading="lazy" alt="Pit crew changing four wheels at night"><figcaption>Lap 31, box</figcaption></figure>
+      <figure data-x="1"><img src="assets/img/night.webp" srcset="assets/img/night-s.webp 1360w, assets/img/night.webp 2720w" sizes="(max-width: 900px) 100vw, 2720px" loading="lazy" alt="The car at full speed under city lights"><figcaption>The strip, flat out</figcaption></figure>
+      <h3 class="gate"><small>Sector 3</small>SPEND<br>EVERYTHING</h3>
+    </div>
+    <div class="l-foot"><p><span class="l-n">1 / 3</span><b class="l-t">Into turn one</b></p><div class="seg"><i></i><i></i><i></i></div></div>
+  </div>
+</section>
+
+<section class="season dark" id="season">
+  <div class="s-head"><h2>EIGHT TO<br>WATCH<br><span class="red">IN 2027</span></h2><svg class="s-map" viewBox="-6 -6 112 112" aria-hidden="true"><path class="bg"/><path class="fg"/><circle r="1.8"/></svg></div>
+  <ul class="rows"></ul>
+  <div class="peek" aria-hidden="true"><img alt=""></div>
+</section>
+
+<section class="lights dark" id="lights">
+  <p class="eyebrow">Beat the lights</p>
+  <button class="rig" type="button" aria-describedby="rigmsg"><span class="gantry"><i></i><i></i><i></i><i></i><i></i></span></button>
+  <p class="rt" aria-live="polite"><b>0.000</b></p>
+  <p class="sm" id="rigmsg">Press the lights to begin. When all five go out, press again.</p>
+</section>
+
+<div class="marquee" aria-hidden="true"><div></div></div>
+
+<section class="finale white" id="finale">
+  <h2><span class="fit">AND AWAY</span><span class="fit">WE GO</span></h2>
+  <div class="f-foot"><div><h3>Come to the garage</h3><p>Factory tours, race weekends and an open door for engineers.</p></div><div class="cta"><a class="btn red" href="#contact">Get in touch</a><a class="btn dark-l" href="#season">See the season</a></div></div>
+</section>
+</main>
+
+<footer class="ft dark" id="contact">
+  <svg class="f-map" viewBox="-6 -6 112 112" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+  <p class="eyebrow">Contact</p>
+  <h2><span class="fit">BOX, BOX</span></h2>
+  <div class="f-mail"><div><h3>Team and factory</h3><a href="mailto:garage@volta.example">garage@volta.example</a></div><div><h3>Press</h3><a href="mailto:press@volta.example">press@volta.example</a></div></div>
+  <div class="f-cols">
+    <div><h4>Volta Grand Prix</h4><p>A design concept about a fictional team. Not affiliated with Formula 1, the FIA or any real team.</p></div>
+    <div><h4>The lap</h4><a href="#car">The car</a><a href="#aero">Active aero</a><a href="#pit">Pit stop</a></div>
+    <div><h4>The team</h4><a href="#people">The people</a><a href="#season">2027 season</a><a href="#lights">Beat the lights</a></div>
+    <div><h4>Again?</h4><a class="btn red" href="#hero" data-again>One more lap</a></div>
+  </div>
+  <div class="f-word" aria-hidden="true"><span>V</span><span>O</span><span>L</span><span>T</span><span>A</span></div>
+</footer>
+
+<aside class="hud" aria-label="Your lap">
+  <div class="line"><i></i><u style="left:30%"></u><u style="left:64%"></u></div>
+  <span class="ttl">Your lap</span><span class="clk">0:00.000</span><span class="best">No best yet</span>
+  <span class="s"><em data-s="1">S1 <b>-</b></em><em data-s="2">S2 <b>-</b></em><em data-s="3">S3 <b>-</b></em></span>
+  <span class="tele"><em>Speed <b class="v">0</b> km/h</em><em>Gear <b class="g">N</b></em><em class="bt">Battery <b class="q"><i></i></b></em></span>
+  <button type="button" class="x" aria-label="Hide the lap timer">&times;</button>
+</aside>
+<noscript><style>body.loading{overflow:auto}.loader,.wipe{display:none}</style></noscript>
+<script type="module" src="main.js"></script>
+</body>
+</html>
