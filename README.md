@@ -3,6 +3,8 @@ Concept site for a fictional 2026-spec Formula 1 team. Static: open through any 
 
 - `src/car.js` the V26, modelled in three.js code (no imported model). Livery is drawn from real circuit outlines.
 - `src/stage.js` one WebGL layer and the scroll choreography (`layout()` holds every pose).
+- `src/loader.js` the loading screen: the photo shows through the wordmark, then the camera flies through the T.
+- `src/lights.js` the LED wall for the start-light game.
 - `src/main.js` page logic: Lenis scroll, lap timer, pit clock, lights game, sound.
 - Run: `npm run dev`, then open http://localhost:8123. The built `main.js` is included, so it also deploys as a plain static site.
 - After editing `src/`: `npm install`, then `npm run bundle`.

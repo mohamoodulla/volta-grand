@@ -15,11 +15,9 @@
 <a class="skip" href="#manifesto">Skip the intro</a>
 
 <div class="loader" aria-hidden="true">
-  <div class="gantry"><i></i><i></i><i></i><i></i><i></i></div>
-  <p class="ld-word"><span>LIGHTS OUT</span></p>
-  <p class="ld-pct"><b>0</b> / 5 lights</p>
+  <canvas></canvas><canvas></canvas>
+  <div class="ld-row"><p>Volta Grand Prix<br><span>2026 car, number 26</span></p><p class="ld-n"><b>0</b><i>%</i></p></div>
 </div>
-<div class="wipe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div class="grid" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div class="cur" aria-hidden="true"><span></span></div>
 <canvas id="stage" aria-hidden="true"></canvas>
@@ -145,10 +143,12 @@
 </section>
 
 <section class="lights dark" id="lights">
-  <p class="eyebrow">Beat the lights</p>
-  <button class="rig" type="button" aria-describedby="rigmsg"><span class="gantry"><i></i><i></i><i></i><i></i><i></i></span></button>
-  <p class="rt" aria-live="polite"><b>0.000</b></p>
-  <p class="sm" id="rigmsg">Press the lights to begin. When all five go out, press again.</p>
+  <div class="lw-head"><h2>Beat the lights</h2><p id="rigmsg" aria-live="polite">Press the wall and five panels fill with red. The moment they go dark, press again.</p></div>
+  <button class="rig" type="button" aria-label="Reaction test. Press to start, then press again when the lights go out." aria-describedby="rigmsg"><canvas aria-hidden="true"></canvas></button>
+  <div class="lw-foot">
+    <dl><div><dt>Your time</dt><dd class="r-t">-</dd></div><div><dt>Your best</dt><dd class="r-b">-</dd></div><div><dt>Into turn one</dt><dd class="r-p">-</dd></div></dl>
+    <div class="lw-log"><p>Last five starts</p><ol><li></li><li></li><li></li><li></li><li></li></ol></div>
+  </div>
 </section>
 
 <div class="marquee" aria-hidden="true"><div></div></div>
@@ -160,17 +160,22 @@
 </main>
 
 <footer class="ft dark" id="contact">
-  <svg class="f-map" viewBox="-6 -6 112 112" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
-  <p class="eyebrow">Contact</p>
-  <h2><span class="fit">BOX, BOX</span></h2>
-  <div class="f-mail"><div><h3>Team and factory</h3><a href="mailto:garage@volta.example">garage@volta.example</a></div><div><h3>Press</h3><a href="mailto:press@volta.example">press@volta.example</a></div></div>
-  <div class="f-cols">
-    <div><h4>Volta Grand Prix</h4><p>A design concept about a fictional team. Not affiliated with Formula 1, the FIA or any real team.</p></div>
-    <div><h4>The lap</h4><a href="#car">The car</a><a href="#aero">Active aero</a><a href="#pit">Pit stop</a></div>
-    <div><h4>The team</h4><a href="#people">The people</a><a href="#season">2027 season</a><a href="#lights">Beat the lights</a></div>
-    <div><h4>Again?</h4><a class="btn red" href="#hero" data-again>One more lap</a></div>
+  <div class="ft-next">
+    <div>
+      <p class="ft-k">Next race weekend</p>
+      <h2><b class="ft-n">0</b><span><i class="ft-u">days</i> to <i class="ft-c">Sakhir</i></span></h2>
+      <p class="ft-d"></p>
+      <a class="btn red" href="#hero" data-again>One more lap</a>
+    </div>
+    <svg class="f-lap" viewBox="-6 -6 112 112" aria-hidden="true"><path/><path pathLength="1"/><circle r="2"/></svg>
+  </div>
+  <div class="ft-cols">
+    <nav aria-label="Footer"><a href="#car">The car</a><a href="#aero">Active aero</a><a href="#pit">Pit stop</a><a href="#people">The people</a><a href="#season">2027 season</a><a href="#lights">Beat the lights</a></nav>
+    <div><h3>Team and factory</h3><a href="mailto:garage@volta.example">garage@volta.example</a></div>
+    <div><h3>Press</h3><a href="mailto:press@volta.example">press@volta.example</a></div>
   </div>
   <div class="f-word" aria-hidden="true"><span>V</span><span>O</span><span>L</span><span>T</span><span>A</span></div>
+  <p class="ft-end">A design concept about a fictional team. Not affiliated with Formula 1, the FIA or any real team.</p>
 </footer>
 
 <aside class="hud" aria-label="Your lap">
@@ -180,7 +185,7 @@
   <span class="tele"><em>Speed <b class="v">0</b> km/h</em><em>Gear <b class="g">N</b></em><em class="bt">Battery <b class="q"><i></i></b></em></span>
   <button type="button" class="x" aria-label="Hide the lap timer">&times;</button>
 </aside>
-<noscript><style>body.loading{overflow:auto}.loader,.wipe{display:none}</style></noscript>
+<noscript><style>body.loading{overflow:auto}.loader{display:none}.top,.h-foot{visibility:visible!important}</style></noscript>
 <script type="module" src="main.js"></script>
 </body>
 </html>

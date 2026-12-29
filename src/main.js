@@ -1,7 +1,9 @@
 import gsap from 'gsap';
 import Lenis from 'lenis';
-import circuits from './circuits.js';
+import circuits, { sakhir } from './circuits.js';
 import { createStage } from './stage.js';
+import { createLoader } from './loader.js';
+import { createWall } from './lights.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t, seg = (p, a, b) => clamp((p - a) / (b - a));
@@ -17,8 +19,12 @@ $('.rows').innerHTML = ROWS.map(([id, n, c, d, im]) => `<li><a href="#season" da
 const flag = '<svg viewBox="0 0 26 22"><path d="M7 0h6l-1 5.5H6zM19 0h6l-1 5.5h-6zM12 5.5h6L17 11h-6zM5 11h6l-1 5.5H4zM17 11h6l-1 5.5h-6zM10 16.5h6L15 22H9z"/></svg>';
 $('.marquee div').innerHTML = `<span>LIGHTS OUT</span>${flag}`.repeat(8);
 const pathOf = p => 'M' + p.map(([a, b]) => `${(a * 100).toFixed(2)} ${(b * 100).toFixed(2)}`).join('L') + 'Z';
-{ // footer map: every circuit drawn over the others, Monaco in red
-  const all = Object.values(circuits); $('.f-map').innerHTML = all.map((c, i) => `<path d="${pathOf(c.p)}" transform="rotate(${i * 47} 50 50) translate(${(i % 4) * 16 - 24} ${(i % 3) * 13 - 13}) scale(${1 + i % 3 * .25})"/>`).join('') + `<path class="hot" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="${pathOf(circuits['mc-1929'].p)}"/>`;
+{ // footer: count down to the next race weekend on the page, with its circuit
+  const mon = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '), now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const all = [['Sakhir', 'Bahrain', '12-14 Mar', sakhir], ...ROWS.map(([id, n, c, d]) => [n, c, d, circuits[id]])].map(([n, c, d, k]) => { const [, a, z, mo] = d.match(/(\d+)-(\d+) (\w+)/); return { n, c, a: +a, z: +z, k, m: mon.indexOf(mo) }; });
+  const next = all.find(r => new Date(2027, r.m, r.z) >= today) || all[0], days = Math.max(0, Math.round((new Date(2027, next.m, next.a) - today) / 864e5)), month = new Date(2027, next.m, 1).toLocaleString('en-GB', { month: 'long' });
+  $('.ft-n').textContent = days; $('.ft-n').dataset.n = days; $('.ft-u').textContent = days === 1 ? 'day' : 'days'; $('.ft-c').textContent = next.n; $('.ft-d').textContent = `${next.c}, ${next.a} to ${next.z} ${month} 2027. One lap is ${(next.k.len / 1000).toFixed(3)} km.`;
+  $$('.f-lap path').forEach(p => p.setAttribute('d', pathOf(next.k.p)));
 }
 $$('.menu li').forEach((l, i) => l.style.setProperty('--i', i));
 
@@ -29,7 +35,8 @@ let stage = null, vh = innerHeight, vw = innerWidth, M = {};
 function measure() {
   vh = innerHeight; vw = innerWidth;
   $$('.fit').forEach(e => { e.style.fontSize = '100px'; const pad = parseFloat(getComputedStyle(e.parentElement).paddingLeft) * 2 || 0; e.style.fontSize = 100 * (vw - pad) / e.offsetWidth * .985 + 'px'; });
-  { const w = $('.f-word'); w.style.fontSize = '100px'; const t = $$('span', w).reduce((a, b) => a + b.offsetWidth, 0), f = 100 * vw * .955 / t; w.style.fontSize = f + 'px'; w.style.height = f * .7 + (vw < 900 ? 42 : 46) + 'px'; }
+  { const w = $('.f-word'); w.style.fontSize = '100px'; const t = $$('span', w).reduce((a, b) => a + b.offsetWidth, 0), f = 100 * w.offsetWidth * .985 / t; w.style.fontSize = f + 'px'; w.style.height = f * .74 + 'px'; }
+  wall.resize();
   for (const e of $$('main>section[id],footer')) { const r = e.getBoundingClientRect(); M[e.id] = { top: r.top + scrollY, h: r.height, light: e.matches('.light,.white') }; }
   const t = $('.track'); M.trackW = t.scrollWidth - vw; stage?.layout();
 }
@@ -68,13 +75,20 @@ $$('.rows a').forEach(a => { a.addEventListener('pointerenter', () => { pick(a);
 pick($('.rows a'));
 
 /* ---------- reaction test ---------- */
-{ const rig = $('.rig'), L = $$('.rig i'), rt = $('.rt'), n = $('.rt b'), msg = $('#rigmsg'); let st = 'idle', t0 = 0, T = [];
-  const clear = () => { T.forEach(clearTimeout); T = []; }; const off = () => L.forEach(i => i.classList.remove('on')); let best = +store.get('volta-react') || 0;
-  rig.addEventListener('pointerdown', press); rig.addEventListener('keydown', e => { if (e.repeat) return; if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); press(); } });
+const wall = createWall($('.rig canvas'), RM);
+{ const rig = $('.rig'), msg = $('#rigmsg'), rT = $('.r-t'), rB = $('.r-b'), rP = $('.r-p'), bars = $$('.lw-log li'); let st = 'idle', t0 = 0, T = [], log = [], best = +store.get('volta-react') || 0;
+  if (best) rB.textContent = best.toFixed(3);
+  const clear = () => { T.forEach(clearTimeout); T = []; };
+  const record = t => { log = [...log, t].slice(-5); const min = Math.min(...log.filter(Boolean)); bars.forEach((e, i) => { const v = log[i]; e.style.setProperty('--h', v == null ? 0 : v ? clamp(v / .6, .1) : 1); e.classList.toggle('jmp', v === 0); e.classList.toggle('top1', !!v && v === min); }); };
+  let held = 0;
+  // a tap starts a run, so scrolling past on a phone never does; the answer counts from the moment of contact
+  rig.addEventListener('pointerdown', e => { if (e.button || st === 'idle') return; held = performance.now(); press(); }); rig.addEventListener('keydown', e => { if (e.repeat) return; if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); press(); } }); rig.addEventListener('click', () => { if (performance.now() - held > 500) press(); });
+  if (FINE) { rig.addEventListener('pointermove', e => { const q = rig.getBoundingClientRect(); wall.point(e.clientX - q.left, e.clientY - q.top); }); rig.addEventListener('pointerleave', () => wall.leave()); }
   function press() {
-    if (st === 'arm') { clear(); off(); st = 'idle'; rt.classList.remove('good'); n.textContent = 'JUMP'; msg.textContent = 'Jump start. That is a penalty. Press to try again.'; return; }
-    if (st === 'go') { const t = (performance.now() - t0) / 1000; st = 'idle'; n.textContent = t.toFixed(3); rt.classList.add('good'); const rec = !best || t < best; if (rec) { best = t; store.set('volta-react', t); } msg.textContent = `${t < .2 ? 'Quicker than most of the grid.' : t < .3 ? 'A clean getaway.' : t < .45 ? 'You lost a place into turn one.' : 'The field has gone.'} ${rec ? 'Your best so far.' : `Your best is ${best.toFixed(3)}.`} Press to go again.`; stage?.launch(); snd.rev(); return; }
-    clear(); off(); st = 'arm'; rt.classList.remove('good'); n.textContent = '0.000'; msg.textContent = 'Wait for it.'; L.forEach((l, i) => T.push(setTimeout(() => { l.classList.add('on'); snd.beep(); }, 700 * (i + 1)))); T.push(setTimeout(() => { off(); st = 'go'; t0 = performance.now(); }, 3500 + 700 + Math.random() * 2200));
+    if (st === 'arm') { clear(); st = 'idle'; wall.set('jump'); record(0); rT.textContent = 'Jump'; rP.textContent = 'P22'; rP.classList.remove('on'); msg.textContent = 'Jump start. You serve a penalty and drop to the back. Press to try again.'; return; }
+    if (st === 'go') { const t = (performance.now() - t0) / 1000, pos = Math.min(22, Math.max(1, Math.round((t - .19) / .013) + 1)); st = 'idle'; wall.set('done', Math.min(9.999, t)); record(t); const rec = !best || t < best; if (rec) { best = t; store.set('volta-react', t); }
+      rT.textContent = t.toFixed(3); rB.textContent = best.toFixed(3); rP.textContent = 'P' + pos; rP.classList.toggle('on', pos <= 3); msg.textContent = `${pos === 1 ? 'You lead into turn one.' : pos <= 3 ? 'A clean getaway.' : pos <= 10 ? 'You held your place in the pack.' : 'The field has gone.'} ${rec ? 'That is your best so far.' : ''} Press to go again.`.replace('  ', ' '); stage?.launch(); snd.rev(); return; }
+    clear(); st = 'arm'; wall.set('arm'); msg.textContent = 'Wait for all five panels to go dark.'; for (let i = 0; i < 5; i++) T.push(setTimeout(() => { wall.light(i); snd.beep(); }, 600 * (i + .5))); T.push(setTimeout(() => { wall.set('go'); st = 'go'; t0 = performance.now(); }, 2700 + 900 + Math.random() * 2300));
   } }
 
 /* ---------- sound: a small synthesised engine, off until asked for ---------- */
@@ -92,7 +106,7 @@ $('.x').onclick = () => { hidden = true; hud.classList.remove('on'); };
 function again() { lap = { t: 0, run: false, done: false, sec: [0, 0, 0], at: 0 }; H.s.forEach((e, i) => { e.classList.remove('on'); $('b', e).textContent = '-'; }); hud.classList.remove('fin'); $('.ttl').textContent = 'Your lap'; go('#hero', { duration: RM ? 0 : 2.4 }); }
 
 /* ---------- per frame ---------- */
-const E = { h1: $$('.hero h1 .ln>span'), hero: $('.hero h1'), foot: $('.h-foot'), hm: $('.h-media'), words: $$('.big span'), cl: $$('.c-list li'), tk: $$('.ticks i'), lead: $('.lead'), lp: $('.lead path'), lc: $$('.lead circle'), head: $('.c-head'), wc: $('.w-c'), ws: $('.w-s'), ang: $('.ang'), spA: $('.spdA'), md: $('.md'), rm: $('.r-media'), rh: $('.race h2'), st: $$('.stats b'), pc: $('.p-clock'), pb: $('.p-clock b'), ps: $$('.p-steps li'), pg: $('.p-go'), track: $('.track'), bar: $('.people .bar i'), lh: $('.l-head'), tun: $$('.tunnel>*'), ln: $('.l-n'), lt: $('.l-t'), sg: $$('.seg i'), mq: $('.marquee div'), top: $('.top'), fw: $$('.f-word span'), hot: $('.f-map .hot'), grid: $$('.grid i'), hint: $('.hint') };
+const E = { h1: $$('.hero h1 .ln>span'), hero: $('.hero h1'), foot: $('.h-foot'), hm: $('.h-media'), words: $$('.big span'), cl: $$('.c-list li'), tk: $$('.ticks i'), lead: $('.lead'), lp: $('.lead path'), lc: $$('.lead circle'), head: $('.c-head'), wc: $('.w-c'), ws: $('.w-s'), ang: $('.ang'), spA: $('.spdA'), md: $('.md'), rm: $('.r-media'), rh: $('.race h2'), st: $$('.stats b'), pc: $('.p-clock'), pb: $('.p-clock b'), ps: $$('.p-steps li'), pg: $('.p-go'), track: $('.track'), bar: $('.people .bar i'), lh: $('.l-head'), tun: $$('.tunnel>*'), ln: $('.l-n'), lt: $('.l-t'), sg: $$('.seg i'), mq: $('.marquee div'), top: $('.top'), fw: $$('.f-word span'), hot: $('.f-lap path+path'), dot: $('.f-lap circle'), ftn: $('.ft-n'), grid: $$('.grid i'), hint: $('.hint') };
 const STEPS = [.265, .41, .555, .70, .845], ANCH = [[3.3, .2, .55], [.72, 1.5, .1], [-.8, .54, .12], [-.2, .31, .1], [-3.38, 1.27, .25]];
 const PIT = [.08, .27, .46, .66, .8, .9], LT = ['Into turn one', 'Through the fast stuff', 'Down to the line'];
 let counted = false, mqx = 0, inv = null, lastT = 0, lastY = 0, ready = false, vs = 0;
@@ -120,7 +134,10 @@ function frame(now, dt, snap) {
   if (near('lap')) { const p = P('lap'), n = E.tun.length, z0 = -5200; E.lh.style.opacity = 1 - seg(p, .05, .1); E.tun.forEach((e, i) => { const s = .02 + i * .098, t = seg(p, s, s + .2), gate = e.classList.contains('gate'), z = lerp(z0, gate ? 860 : 820, Math.pow(t, .8)), x = gate ? 0 : +e.dataset.x * (vw < 900 ? .3 : .34) * vw; const o = t <= 0 || t >= 1 ? 0 : seg(t, 0, .22) * (1 - seg(t, gate ? .82 : .95, 1)); e.style.opacity = o; e.style.visibility = o ? 'visible' : 'hidden'; e.style.transform = `translate3d(${x}px,${gate ? -vh * .1 : -vh * .03}px,${z}px)${gate ? '' : ' scale(.5)'}`; e.style.zIndex = Math.round(z + 6000); }); const sc = p < .36 ? 0 : p < .66 ? 1 : 2; E.ln.textContent = `${sc + 1} / 3`; if (E.lt.textContent !== LT[sc]) E.lt.textContent = LT[sc]; [[0, .36], [.36, .66], [.66, 1]].forEach(([a, b], i) => E.sg[i].style.setProperty('--p', seg(p, a, b) * 100 + '%')); }
   // marquee + footer
   mqx = (mqx + dt * (90 + av * .5)); const mw = E.mq.scrollWidth / 8; E.mq.style.transform = `translate3d(${-(mqx % mw)}px,0,0) skewX(${clamp(-vs * .002, -8, 8)}deg)`;
-  if (near('contact')) { const p = clamp((y + vh - M.contact.top) / M.contact.h); E.hot.style.strokeDashoffset = 1 - seg(p, .15, .85); E.fw.forEach((s, i) => { s.style.transform = `translateY(${(1 - seg(p, .72 + i * .04, .84 + i * .04)) * 100}%)`; }); }
+  if (near('lights')) wall.frame(performance.now(), Math.min(dt, .05));
+  if (near('contact')) { const p = y + vh - M.contact.top, q = clamp(p / (vh * .95)), k = seg(q, .25, .9); E.hot.style.strokeDashoffset = 1 - k; E.ftn.textContent = Math.round(E.ftn.dataset.n * (1 - Math.pow(1 - seg(q, .1, .7), 3)));
+    E.hl ??= E.hot.getTotalLength(); const pt = E.hot.getPointAtLength(E.hl * (k < 1 || RM ? k : (now / 9000) % 1)); E.dot.setAttribute('cx', pt.x); E.dot.setAttribute('cy', pt.y);
+    const w = clamp((y + vh - (M.contact.top + M.contact.h - vw * .2 - 60)) / (vw * .2)); E.fw.forEach((s, i) => { s.style.transform = `translateY(${(1 - gsap.parseEase('power2.out')(seg(w, i * .1, .6 + i * .1))) * 101}%)`; }); }
   E.grid.forEach((g, i) => { g.style.transform = `translateY(${((y * (.12 + i * .05)) % (vh * 1.6)) - vh * .4}px)`; });
   // theme under the header
   let light = false, mid = false; for (const k in M) { const m = M[k]; if (m.top == null) continue; if (y + 60 >= m.top && y + 60 < m.top + m.h) light = m.light; if (y + vh * .55 >= m.top && y + vh * .55 < m.top + m.h) mid = m.light; } if (light !== inv) { inv = light; E.top.classList.toggle('inv', light); }
@@ -130,26 +147,25 @@ function frame(now, dt, snap) {
   if (stage) { stage.update(Math.min(dt, .05), y, vs, mid ? 'light' : 'dark', snap); if (li >= 0) { const [ax, ay] = stage.project(...ANCH[li]), r = E.cl[li].getBoundingClientRect(), bx = vw < 900 ? vw / 2 : r.left - 14, by = vw < 900 ? r.top - 10 : r.top + 18; E.lp.setAttribute('d', vw < 900 ? `M${ax} ${ay}L${bx} ${by}` : `M${ax} ${ay}L${ax + Math.max(20, (by - ay) * .6)} ${by}L${bx} ${by}`); E.lc.forEach(c => { c.setAttribute('cx', ax); c.setAttribute('cy', ay); }); } }
   // lap timer
   const end = M.finale.top - vh * .3, lp = clamp(y / end); if (ready && !lap.run && !lap.done && y > 30) lap.run = true; if (lap.run) { lap.t += Math.min(dt, .1); [.3, .64, 1].forEach((s, i) => { if (!lap.sec[i] && lp >= s) { lap.sec[i] = lap.t - lap.at; lap.at = lap.t; H.s[i].classList.add('on'); $('b', H.s[i]).textContent = lap.sec[i].toFixed(3); } }); if (lp >= 1) { lap.run = false; lap.done = true; hud.classList.add('fin'); const rec = !bestLap || lap.t < bestLap; if (rec) { bestLap = lap.t; store.set('volta-lap', lap.t); } showBest(); $('.ttl').textContent = rec ? 'Fastest lap' : 'Lap complete'; } H.clk.textContent = fmt(lap.t); }
-  const pins = stage?.cur.flow > .5 ? lerp(184, 342, stage.cur.aero) : 0; const tv = Math.max(342 * (1 - Math.exp(-av / 1900)), pins); spd = lerp(spd, tv, 1 - Math.exp(-dt * 5)); charge = clamp(charge + dt * (spd > 120 ? -.1 * spd / 342 : .16)); H.v.textContent = Math.round(spd); H.g.textContent = spd < 4 ? 'N' : Math.min(8, 1 + Math.floor(spd / 41)); H.q.style.transform = `scaleX(${charge})`; H.bar.style.transform = `scaleX(${lp})`; if (!hidden) hud.classList.toggle('on', ready && y > vh * .5 && y < M.contact.top + M.contact.h - vh * 1.25); snd.set(spd / 342);
+  const pins = stage?.cur.flow > .5 ? lerp(184, 342, stage.cur.aero) : 0; const tv = Math.max(342 * (1 - Math.exp(-av / 1900)), pins); spd = lerp(spd, tv, 1 - Math.exp(-dt * 5)); charge = clamp(charge + dt * (spd > 120 ? -.1 * spd / 342 : .16)); H.v.textContent = Math.round(spd); H.g.textContent = spd < 4 ? 'N' : Math.min(8, 1 + Math.floor(spd / 41)); H.q.style.transform = `scaleX(${charge})`; H.bar.style.transform = `scaleX(${lp})`; if (!hidden) hud.classList.toggle('on', ready && y > vh * .5 && y < M.contact.top - vh * .25); snd.set(spd / 342);
   // videos only load and play when they are on screen
   vids.forEach(o => { const m = M[o.id], vis = y + vh > m.top && y < m.top + m.h; if (vis && ready && !RM && o.v.dataset.src) { o.v.src = o.v.dataset.src; delete o.v.dataset.src; o.v.addEventListener('playing', () => o.v.classList.add('on'), { once: true }); } if (o.v.src && vis !== !o.v.paused) vis && !RM ? o.v.play().catch(() => {}) : o.v.pause(); });
 }
 window.__step = (y, dt = 1 / 60, n = 1) => { lenis.scrollTo(y, { immediate: true, force: true }); for (let i = 0; i < n; i++) { lenis.raf(performance.now()); frame(performance.now(), dt, i === 0); } };
 
-/* ---------- start procedure ---------- */
+/* ---------- loading ---------- */
 (async () => {
-  lenis.stop(); const lamps = $$('.loader .gantry i'), pct = $('.ld-pct b'); let lit = 0; const wait = ms => new Promise(r => setTimeout(r, ms)); const light = async () => { lamps[lit++]?.classList.add('on'); pct.textContent = lit; await wait(RM ? 0 : 240); };
-  await light(); await Promise.race([Promise.all([document.fonts.load('40px "Volta Display"'), document.fonts.load('16px Roboto')]), wait(4000)]); await light();
+  const wait = ms => new Promise(r => setTimeout(r, ms)), quick = RM || window.__skip, ld = createLoader($('.loader'), quick); lenis.stop();
+  await Promise.race([Promise.all([document.fonts.load('40px "Volta Display"'), document.fonts.load('16px Roboto')]), wait(4000)]); ld.start(); await ld.to(.34, .6);
   try { stage = createStage($('#stage'), Object.values(circuits).map(c => c.p)); window.__stage = stage; } catch (e) { console.warn('WebGL is not available, showing the page without the car.', e); }
-  await light(); measure(); await light(); const im = $('.h-media img'); await Promise.race([im.decode().catch(() => {}), wait(5000)]); frame(0, 1 / 60, true); await light(); await wait(RM ? 0 : 500 + Math.random() * 500);
+  measure(); await ld.to(.62, .5); const im = $('.h-media img'); await Promise.race([im.decode().catch(() => {}), wait(5000)]); frame(0, 1 / 60, true); await ld.to(1, .7); if (!quick) await wait(260);
   const done = () => { document.body.classList.remove('loading'); lenis.start(); ready = true; if (location.hash.length > 1 && $(location.hash)) go(location.hash, { immediate: true }); };
-  if (RM || window.__skip) { $('.loader').remove(); $('.wipe').remove(); gsap.set('.ln>span', { y: 0, yPercent: 0 }); E.h1.forEach(s => s.style.transform = 'none'); done(); }
-  else { lamps.forEach(l => l.classList.remove('on')); gsap.set('.ld-pct', { opacity: 0 });
-    gsap.timeline().to('.ld-word span', { y: 0, startAt: { y: '110%' }, duration: .55, ease: 'power4.out' }).to('.gantry', { opacity: .0, duration: .2 }, 0).to('.ld-word span', { x: '-130vw', skewX: 12, duration: .6, ease: 'power3.in' }, .95).to('.wipe i', { scaleY: 1, duration: .55, stagger: .045, ease: 'power4.inOut' }, .98).add(() => { $('.loader').remove(); gsap.set('.lights .gantry', { opacity: 1 }); done(); gsap.set('.wipe i', { transformOrigin: 'top' }); }).to('.wipe i', { scaleY: 0, duration: .6, stagger: .045, ease: 'power4.inOut' }).fromTo(E.h1, { y: '112%' }, { y: '0%', duration: 1.1, stagger: .08, ease: 'power4.out' }, '-=.55').from('.h-foot>*', { y: 40, opacity: 0, duration: .9, stagger: .12, ease: 'power3.out' }, '-=.8').from('.top>*', { y: -90, duration: .9, stagger: .06, ease: 'power3.out' }, '<').add(() => $('.wipe')?.remove()); }
+  if (quick) { ld.remove(); gsap.set('.ln>span', { y: 0, yPercent: 0 }); E.h1.forEach(s => s.style.transform = 'none'); done(); }
+  else gsap.timeline().add(ld.fly()).fromTo(im, { scale: 1.22 }, { scale: 1, duration: 2.3, ease: 'power3.out', clearProps: 'transform' }, .35).add(done, 1.3).fromTo(E.h1, { y: '112%' }, { y: '0%', duration: 1.1, stagger: .08, ease: 'power4.out' }, 1.4).from('.h-foot>*', { y: 40, opacity: 0, duration: .9, stagger: .12, ease: 'power3.out' }, 1.75).from('.top>*', { y: -90, duration: .9, stagger: .06, ease: 'power3.out' }, 1.75).add(() => ld.remove(), 1.95);
   if (!window.__manual) { let slow = 0; gsap.ticker.add((t, d) => { lenis.raf(t * 1000); frame(t * 1000, d / 1000); if (ready && d < 250) { slow = d > 26 ? slow + 1 : Math.max(0, slow - 2); if (slow > 60) { slow = -1e9; stage?.slow(); } } }); }
   gsap.ticker.lagSmoothing(0);
 })();
 let rz; addEventListener('resize', () => { if (innerWidth === vw && Math.abs(innerHeight - vh) < 120) return; clearTimeout(rz); rz = setTimeout(measure, 120); }); addEventListener('load', () => setTimeout(() => M.hero && measure(), 50));
 // headings below the fold rise into place
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); gsap.fromTo(e.target, { clipPath: 'inset(0 0 100% 0)', y: 60 }, { clipPath: 'inset(-10% -10% -20% -10%)', y: 0, duration: RM ? 0 : 1.1, ease: 'power4.out', clearProps: 'clipPath,transform' }); } }), { threshold: .2 });
-$$('.p-side h2,.pp-head h2,.s-head h2,.f-mail>div,.f-foot>div').forEach(e => io.observe(e));
+$$('.p-side h2,.pp-head h2,.s-head h2,.lw-head h2,.f-foot>div').forEach(e => io.observe(e));
